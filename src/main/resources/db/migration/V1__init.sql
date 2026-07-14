@@ -2,7 +2,9 @@
 CREATE TABLE account (
     id            BIGSERIAL PRIMARY KEY,
     owner_name    VARCHAR(120)   NOT NULL,
-    currency      CHAR(3)        NOT NULL,
+    -- VARCHAR, not CHAR: CHAR is blank-padded (bpchar) and would not match the
+    -- varchar Hibernate maps a String to, which ddl-auto=validate rejects at startup.
+    currency      VARCHAR(3)     NOT NULL,
     balance       NUMERIC(19, 4) NOT NULL DEFAULT 0,
     version       BIGINT         NOT NULL DEFAULT 0,
     created_at    TIMESTAMPTZ    NOT NULL DEFAULT now(),
@@ -20,7 +22,7 @@ CREATE TABLE transfer (
     source_id        BIGINT         NOT NULL REFERENCES account (id),
     destination_id   BIGINT         NOT NULL REFERENCES account (id),
     amount           NUMERIC(19, 4) NOT NULL,
-    currency         CHAR(3)        NOT NULL,
+    currency         VARCHAR(3)     NOT NULL,
     created_at       TIMESTAMPTZ    NOT NULL DEFAULT now(),
 
     CONSTRAINT uq_transfer_idempotency_key UNIQUE (idempotency_key),
